@@ -4,11 +4,77 @@
 
 #define MAX_NAME_LEN 50
 
+typedef struct {
+    char name[MAX_NAME_LEN];
+    double weight;
+    double share;
+} Person;
+
+static void split_equal(Person *people, int n, double total) {
+    double share = total / n;
+    for (int i = 0; i < n; i++) {
+        people[i].share = share;
+    }
+}
+
+static int split_weighted(Person *people, int n, double total) {
+    double total_weight = 0.0;
+
+    printf("\nEnter room size for each person (any unit, e.g. sq ft):\n");
+    for (int i = 0; i < n; i++) {
+        printf("  %-20s room size: ", people[i].name);
+        if (scanf("%lf", &people[i].weight) != 1 || people[i].weight <= 0) {
+            fprintf(stderr, "Error: Room size must be a positive number.\n");
+            return 0;
+        }
+        total_weight += people[i].weight;
+    }
+
+    for (int i = 0; i < n; i++) {
+        people[i].share = (people[i].weight / total_weight) * total;
+    }
+    return 1;
+}
+
+static void print_results(Person *people, int n, double total, int weighted) {
+    printf("\n=== Each person owes ===\n");
+    if (weighted) {
+        printf("  %-20s  %-12s  %s\n", "Name", "Room Size", "Amount");
+        printf("  %-20s  %-12s  %s\n", "----", "---------", "------");
+        for (int i = 0; i < n; i++) {
+            printf("  %-20s  %-12.1f  $%.2f\n",
+                   people[i].name, people[i].weight, people[i].share);
+        }
+    } else {
+        printf("  %-20s  %s\n", "Name", "Amount");
+        printf("  %-20s  %s\n", "----", "------");
+        for (int i = 0; i < n; i++) {
+            printf("  %-20s  $%.2f\n", people[i].name, people[i].share);
+        }
+    }
+
+    /* verify total adds up */
+    double check = 0.0;
+    for (int i = 0; i < n; i++) check += people[i].share;
+    printf("\n  Total billed: $%.2f\n", total);
+    printf("  Total owed:   $%.2f\n", check);
+}
+
 int main(void) {
     double total_bill;
     int num_people;
+    int method;
 
     printf("=== Bill Splitter ===\n");
+    printf("Split method:\n");
+    printf("  1. Equal split (everyone pays the same)\n");
+    printf("  2. Weighted split by room size (bigger room = more rent)\n");
+    printf("Choose (1 or 2): ");
+    if (scanf("%d", &method) != 1 || (method != 1 && method != 2)) {
+        fprintf(stderr, "Error: Please enter 1 or 2.\n");
+        return 1;
+    }
+
     printf("Enter total bill amount: $");
     if (scanf("%lf", &total_bill) != 1 || total_bill < 0) {
         fprintf(stderr, "Error: Invalid bill amount.\n");
@@ -21,8 +87,8 @@ int main(void) {
         return 1;
     }
 
-    char (*names)[MAX_NAME_LEN] = malloc(num_people * sizeof(*names));
-    if (!names) {
+    Person *people = malloc(num_people * sizeof(Person));
+    if (!people) {
         fprintf(stderr, "Error: Memory allocation failed.\n");
         return 1;
     }
@@ -30,22 +96,26 @@ int main(void) {
     printf("Enter the names of each person:\n");
     for (int i = 0; i < num_people; i++) {
         printf("  Person %d: ", i + 1);
-        if (scanf("%49s", names[i]) != 1) {
+        if (scanf("%49s", people[i].name) != 1) {
             fprintf(stderr, "Error: Failed to read name.\n");
-            free(names);
+            free(people);
             return 1;
         }
+        people[i].weight = 0.0;
+        people[i].share  = 0.0;
     }
 
-    double share = total_bill / num_people;
-
-    printf("\n=== Each person owes ===\n");
-    for (int i = 0; i < num_people; i++) {
-        printf("  %-20s $%.2f\n", names[i], share);
+    if (method == 1) {
+        split_equal(people, num_people, total_bill);
+        print_results(people, num_people, total_bill, 0);
+    } else {
+        if (!split_weighted(people, num_people, total_bill)) {
+            free(people);
+            return 1;
+        }
+        print_results(people, num_people, total_bill, 1);
     }
-    printf("Total: $%.2f  |  People: %d  |  Each: $%.2f\n",
-           total_bill, num_people, share);
 
-    free(names);
+    free(people);
     return 0;
 }
