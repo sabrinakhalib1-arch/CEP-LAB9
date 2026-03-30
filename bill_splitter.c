@@ -17,16 +17,23 @@ static void split_equal(Person *people, int n, double total) {
     }
 }
 
+/* consume the rest of the current input line, discarding it */
+static void flush_line(void) {
+    int ch;
+    while ((ch = getchar()) != '\n' && ch != EOF);
+}
+
 static int split_weighted(Person *people, int n, double total) {
     double total_weight = 0.0;
 
-    printf("\nEnter room size for each person (any unit, e.g. sq ft):\n");
+    printf("\nEnter room size for each person (e.g. 500 sq ft or just 500):\n");
     for (int i = 0; i < n; i++) {
         printf("  %-20s room size: ", people[i].name);
         if (scanf("%lf", &people[i].weight) != 1 || people[i].weight <= 0) {
             fprintf(stderr, "Error: Room size must be a positive number.\n");
             return 0;
         }
+        flush_line();   /* discard " sq ft" or any other trailing text */
         total_weight += people[i].weight;
     }
 
