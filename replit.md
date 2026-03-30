@@ -1,17 +1,25 @@
 # CEP-LAB9
 
 ## Project Overview
-This is an embedded systems / C project (CEP Lab 9). The repository was imported from GitHub and currently contains only the initial setup files (LICENSE, .gitignore, README).
+This is an embedded systems / C project (CEP Lab 9), running on Linux.
 
-## Structure
-- No source code has been added yet
-- The `.gitignore` is configured for C/embedded toolchains (`.o`, `.elf`, `.hex`, `.map`, etc.)
+## Files
+- `bill_splitter.c` — Main program: splits a bill evenly among named people
+- `Makefile` — Build script
 
-## Getting Started
-Add your C source files and a Makefile to this directory. A typical workflow would be:
-- `make` to build
-- `make clean` to clean build artifacts
+## Build & Run
+```bash
+make              # compile
+./bill_splitter   # run
+make clean        # remove binary
+```
+
+## Features
+- Enter a total bill amount (rent, groceries, etc.)
+- Enter number of people and their names
+- Outputs exactly what each person owes (equal split, 2 decimal places)
 
 ## Notes
-- No frontend or backend server is present
-- No package manager or build system is configured yet
+- Written in C (C11 standard), compiles with gcc
+- No external dependencies
+- Compatible with any Linux system / matrix environment
